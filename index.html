@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greedy Algorithms &amp; Minimum Spanning Trees - CSE310</title>
+    <style>
+        /* Perplexity Design System */
+        :root {
+            /* Primitive Color Tokens */
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-gray-400: rgba(119, 124, 124, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-400: rgba(45, 166, 178, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-teal-800: rgba(41, 150, 161, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-orange-400: rgba(230, 129, 97, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+
+            /* RGB versions for opacity control */
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-slate-900-rgb: 19, 52, 59;
+            --color-slate-500-rgb: 98, 108, 113;
+            --color-red-500-rgb: 192, 21, 47;
+            --color-red-400-rgb: 255, 84, 89;
+            --color-orange-500-rgb: 168, 75, 47;
+            --color-orange-400-rgb: 230, 129, 97;
+
+            /* Background color tokens (Light Mode) */
+            --color-bg-1: rgba(59, 130, 246, 0.08);
+            --color-bg-2: rgba(245, 158, 11, 0.08);
+            --color-bg-3: rgba(34, 197, 94, 0.08);
+            --color-bg-4: rgba(239, 68, 68, 0.08);
+            --color-bg-5: rgba(147, 51, 234, 0.08);
+            --color-bg-6: rgba(249, 115, 22, 0.08);
+            --color-bg-7: rgba(236, 72, 153, 0.08);
+            --color-bg-8: rgba(6, 182, 212, 0.08);
+
+            /* Semantic Color Tokens (Light Mode) */
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-primary-active: var(--color-teal-700);
+            --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-btn-primary-text: var(--color-cream-50);
+            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-error: var(--color-red-500);
+            --color-success: var(--color-teal-500);
+            --color-warning: var(--color-orange-500);
+            --color-info: var(--color-slate-500);
+            --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+            --color-select-caret: rgba(var(--color-slate-900-rgb), 0.8);
+
+            /* Common style patterns */
+            --focus-ring: 0 0 0 3px var(--color-focus-ring);
+            --focus-outline: 2px solid var(--color-primary);
+            --status-bg-opacity: 0.15;
+            --status-border-opacity: 0.25;
+
+            /* Typography */
+            --font-family-base: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            --font-family-mono: "Monaco", "Menlo", "Courier New", monospace;
+            --font-size-xs: 11px;
+            --font-size-sm: 12px;
+            --font-size-base: 14px;
+            --font-size-md: 14px;
+            --font-size-lg: 16px;
+            --font-size-xl: 18px;
+            --font-size-2xl: 20px;
+            --font-size-3xl: 24px;
+            --font-size-4xl: 30px;
+            --font-weight-normal: 400;
+            --font-weight-medium: 500;
+            --font-weight-semibold: 550;
+            --font-weight-bold: 600;
+            --line-height-tight: 1.2;
+            --line-height-normal: 1.5;
+            --letter-spacing-tight: -0.01em;
+
+            /* Spacing */
+            --space-0: 0;
+            --space-1: 1px;
+            --space-2: 2px;
+            --space-4: 4px;
+            --space-6: 6px;
+            --space-8: 8px;
+            --space-10: 10px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+
+            /* Border Radius */
+            --radius-sm: 6px;
+            --radius-base: 8px;
+            --radius-md: 10px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+
+            /* Shadows */
+            --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+
+            /* Animation */
+            --duration-fast: 150ms;
+            --duration-normal: 250ms;
+            --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+            /* Layout */
+            --container-sm: 640px;
+            --container-md: 768px;
+            --container-lg: 1024px;
+            --container-xl: 1280px;
+        }
+
+        /* Base styles */
+        html {
+            font-size: var(--font-size-base);
+            font-family: var(--font-family-base);
+            line-height: var(--line-height-normal);
+            color: var(--color-text);
+            background-color: var(--color-background);
+            -webkit-font-smoothing: antialiased;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        *, *::before, *::after {
+            box-sizing: inherit;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            margin: 0;
+            font-weight: var(--font-weight-semibold);
+            line-height: var(--line-height-tight);
+            color: var(--color-text);
+            letter-spacing: var(--letter-spacing-tight);
+        }
+
+        h1 { font-size: var(--font-size-4xl); }
+        h2 { font-size: var(--font-size-3xl); }
+        h3 { font-size: var(--font-size-2xl); }
+        h4 { font-size: var(--font-size-xl); }
+        h5 { font-size: var(--font-size-lg); }
+        h6 { font-size: var(--font-size-md); }
+
+        p {
+            margin: 0 0 var(--space-16) 0;
+            line-height: 1.6;
+        }
+
+        /* Button styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-12) var(--space-24);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            line-height: 1.5;
+            cursor: pointer;
+            transition: all var(--duration-normal) var(--ease-standard);
+            border: none;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .btn:focus-visible {
+            outline: none;
+            box-shadow: var(--focus-ring);
+        }
+
+        .btn--primary {
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+        }
+
+        .btn--primary:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn--secondary {
+            background: var(--color-secondary);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn--secondary:hover {
+            background: var(--color-secondary-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Presentation specific styles */
+        .presentation-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--space-20);
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide {
+            flex: 1;
+            display: none;
+            padding: var(--space-32);
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        .slide h1 {
+            color: var(--color-primary);
+            margin-bottom: var(--space-24);
+            font-size: 2.5rem;
+        }
+
+        .slide h2 {
+            color: var(--color-text);
+            margin-bottom: var(--space-20);
+            font-size: 2rem;
+        }
+
+        .slide h3 {
+            color: var(--color-text);
+            margin-bottom: var(--space-16);
+            font-size: 1.5rem;
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-xl);
+            margin-bottom: var(--space-32);
+        }
+
+        .agenda-list {
+            text-align: left;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .agenda-item {
+            padding: var(--space-16);
+            margin-bottom: var(--space-12);
+            background: var(--color-bg-1);
+            border-radius: var(--radius-base);
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .agenda-item.placeholder {
+            background: var(--color-bg-4);
+            border-left-color: var(--color-text-secondary);
+            opacity: 0.7;
+        }
+
+        .definition-box {
+            background: var(--color-bg-3);
+            padding: var(--space-24);
+            border-radius: var(--radius-lg);
+            margin: var(--space-20) 0;
+            border-left: 4px solid var(--color-success);
+            text-align: left;
+        }
+
+        .property-list {
+            text-align: left;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .property-item {
+            padding: var(--space-16);
+            margin-bottom: var(--space-12);
+            background: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-base);
+        }
+
+        .works-fails {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-24);
+            margin: var(--space-20) 0;
+        }
+
+        .works-list, .fails-list {
+            text-align: left;
+        }
+
+        .works-list h4 {
+            color: var(--color-success);
+        }
+
+        .fails-list h4 {
+            color: var(--color-error);
+        }
+
+        .works-list li::before {
+            content: '✓ ';
+            color: var(--color-success);
+            font-weight: bold;
+        }
+
+        .fails-list li::before {
+            content: '✗ ';
+            color: var(--color-error);
+            font-weight: bold;
+        }
+
+        .step-list {
+            text-align: left;
+            max-width: 700px;
+            margin: 0 auto;
+            counter-reset: step-counter;
+        }
+
+        .step-item {
+            counter-increment: step-counter;
+            padding: var(--space-16);
+            margin-bottom: var(--space-12);
+            background: var(--color-bg-2);
+            border-radius: var(--radius-base);
+            position: relative;
+            padding-left: var(--space-32);
+        }
+
+        .step-item::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: var(--space-12);
+            top: var(--space-16);
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-sm);
+            font-weight: bold;
+        }
+
+        .interactive-section {
+            margin: var(--space-24) 0;
+            padding: var(--space-24);
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-lg);
+            background: var(--color-bg-1);
+        }
+
+        .visualization {
+            margin: var(--space-20) 0;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .timeline {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 200px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            margin: var(--space-16) 0;
+        }
+
+        .activity-bar {
+            position: absolute;
+            height: 20px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-sm);
+            font-weight: bold;
+            color: white;
+            transition: all var(--duration-normal);
+        }
+
+        .activity-bar.selected {
+            background: var(--color-success);
+            border: 2px solid var(--color-primary);
+        }
+
+        .activity-bar.rejected {
+            background: var(--color-error);
+            opacity: 0.7;
+        }
+
+        .activity-bar.pending {
+            background: var(--color-text-secondary);
+        }
+
+        .step-info {
+            margin-top: var(--space-16);
+            padding: var(--space-16);
+            background: var(--color-surface);
+            border-radius: var(--radius-base);
+            min-height: 60px;
+        }
+
+        .knapsack-items {
+            display: flex;
+            gap: var(--space-16);
+            margin: var(--space-20) 0;
+            justify-content: center;
+        }
+
+        .knapsack-item {
+            padding: var(--space-16);
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            text-align: center;
+            min-width: 120px;
+            transition: all var(--duration-normal);
+        }
+
+        .knapsack-item.selected {
+            background: var(--color-bg-3);
+            border-color: var(--color-success);
+        }
+
+        .knapsack-item.partial {
+            background: var(--color-bg-2);
+            border-color: var(--color-warning);
+        }
+
+        .knapsack-visual {
+            width: 300px;
+            height: 60px;
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-base);
+            margin: var(--space-16) auto;
+            position: relative;
+            background: var(--color-surface);
+        }
+
+        .knapsack-fill {
+            height: 100%;
+            border-radius: var(--radius-sm);
+            transition: width var(--duration-normal);
+        }
+
+        .graph-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 400px;
+            margin: var(--space-20) auto;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+        }
+
+        .vertex {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .edge {
+            position: absolute;
+            background: var(--color-text-secondary);
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-sm);
+            font-weight: bold;
+            color: var(--color-text);
+        }
+
+        .edge.mst {
+            background: var(--color-success);
+            color: var(--color-btn-primary-text);
+        }
+
+        .edge.removed {
+            background: var(--color-text-secondary);
+            opacity: 0.3;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-20);
+            border-top: 1px solid var(--color-border);
+            margin-top: auto;
+        }
+
+        .slide-counter {
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-text-secondary);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: var(--space-12);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-16);
+            margin: var(--space-20) 0;
+        }
+
+        .summary-item {
+            padding: var(--space-16);
+            background: var(--color-bg-3);
+            border-radius: var(--radius-base);
+            text-align: left;
+        }
+
+        .reveal-button {
+            margin-top: var(--space-16);
+        }
+
+        .answer-box {
+            margin-top: var(--space-16);
+            padding: var(--space-16);
+            background: var(--color-bg-3);
+            border-radius: var(--radius-base);
+            display: none;
+        }
+
+        .answer-box.visible {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .presentation-container {
+                margin: var(--space-16);
+                padding: var(--space-16);
+            }
+
+            .slide {
+                padding: var(--space-16);
+            }
+
+            .works-fails {
+                grid-template-columns: 1fr;
+            }
+
+            .knapsack-items {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .slide h1 {
+                font-size: 2rem;
+            }
+
+            .slide h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active" id="slide-1">
+            <h1>Greedy Algorithms &amp; Minimum Spanning Trees</h1>
+            <p class="subtitle">CSE310 Recitation</p>
+        </div>
+
+        <!-- Slide 2: Agenda -->
+        <div class="slide" id="slide-2">
+            <h2>Agenda</h2>
+            <div class="agenda-list">
+                <div class="agenda-item">
+                    <strong>Topic 1:</strong> Greedy Algorithm Fundamentals
+                </div>
+                <div class="agenda-item">
+                    <strong>Topic 2:</strong> Minimum Cost Spanning Trees (MST)
+                </div>
+                <div class="agenda-item placeholder">
+                    <strong>Topic 3:</strong> Kruskal's Algorithm <em>(Coming in Part 2)</em>
+                </div>
+                <div class="agenda-item placeholder">
+                    <strong>Topic 4:</strong> Prim's Algorithm <em>(Coming in Part 2)</em>
+                </div>
+                <div class="agenda-item placeholder">
+                    <strong>Topic 5:</strong> Dijkstra's Algorithm <em>(Coming in Part 2)</em>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: What are Greedy Algorithms? -->
+        <div class="slide" id="slide-3">
+            <h2>What are Greedy Algorithms?</h2>
+            <div class="definition-box">
+                <strong>Definition:</strong> A greedy algorithm makes locally optimal choices at each step with the hope of finding a global optimum solution.
+            </div>
+            <h3>Key Concept</h3>
+            <p><em>"Choose what looks best right now"</em></p>
+            <div style="margin: 32px 0; padding: 24px; background: var(--color-bg-2); border-radius: var(--radius-lg);">
+                <h4>Local vs Global Decisions</h4>
+                <p>🌍 <strong>Global View:</strong> Consider all possibilities</p>
+                <p>🎯 <strong>Local View:</strong> Make best choice at current step</p>
+                <p>🤞 <strong>Hope:</strong> Local optimal choices → Global optimal solution</p>
+            </div>
+        </div>
+
+        <!-- Slide 4: Greedy Algorithm Properties -->
+        <div class="slide" id="slide-4">
+            <h2>Greedy Algorithm Properties</h2>
+            <div class="property-list">
+                <div class="property-item">
+                    <h4>Property 1: Greedy Choice Property</h4>
+                    <p>Choosing the best option at each phase can lead to a global optimal solution</p>
+                </div>
+                <div class="property-item">
+                    <h4>Property 2: Optimal Substructure</h4>
+                    <p>An optimal solution to the complete problem contains optimal solutions to subproblems</p>
+                </div>
+                <div class="property-item" style="background: var(--color-bg-4); border-color: var(--color-warning);">
+                    <h4>⚠️ Important Note</h4>
+                    <p><strong>Not all problems can be solved optimally with greedy approach!</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: When Does Greedy Work? -->
+        <div class="slide" id="slide-5">
+            <h2>When Does Greedy Work?</h2>
+            <div class="works-fails">
+                <div class="works-list">
+                    <h4>✅ Greedy Works</h4>
+                    <ul>
+                        <li>Minimum Spanning Tree (Kruskal, Prim)</li>
+                        <li>Dijkstra's Shortest Path</li>
+                        <li>Fractional Knapsack</li>
+                        <li>Huffman Coding</li>
+                    </ul>
+                </div>
+                <div class="fails-list">
+                    <h4>❌ Greedy Fails</h4>
+                    <ul>
+                        <li>0/1 Knapsack</li>
+                        <li>Traveling Salesman Problem</li>
+                        <li>Longest Path Problem</li>
+                        <li>Subset Sum Problem</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Greedy Algorithm Steps -->
+        <div class="slide" id="slide-6">
+            <h2>Greedy Algorithm Steps</h2>
+            <div class="step-list">
+                <div class="step-item">
+                    <strong>Identify the best substructure/subproblem</strong>
+                </div>
+                <div class="step-item">
+                    <strong>Determine what the solution includes</strong>
+                    <br><small>(e.g., largest sum, shortest path)</small>
+                </div>
+                <div class="step-item">
+                    <strong>Create an iterative process</strong>
+                    <br><small>for going over all subproblems</small>
+                </div>
+                <div class="step-item">
+                    <strong>At each step, make the greedy choice</strong>
+                    <br><small>(local optimum)</small>
+                </div>
+                <div class="step-item">
+                    <strong>Verify: Does it lead to global optimum?</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Activity Selection Problem -->
+        <div class="slide" id="slide-7">
+            <h2>Example 1: Activity Selection Problem</h2>
+            <div class="definition-box">
+                <strong>Problem Statement:</strong> Given N activities with start and finish times, select maximum number of non-overlapping activities.
+            </div>
+            <h3>Activities:</h3>
+            <div style="text-align: left; max-width: 600px; margin: 0 auto;">
+                <p><strong>A1:</strong> (1, 3) | <strong>A2:</strong> (2, 5) | <strong>A3:</strong> (3, 4) | <strong>A4:</strong> (5, 7)</p>
+                <p><strong>A5:</strong> (0, 6) | <strong>A6:</strong> (5, 9) | <strong>A7:</strong> (8, 11)</p>
+            </div>
+            <div class="definition-box" style="background: var(--color-bg-3); border-left-color: var(--color-success);">
+                <strong>Greedy Strategy:</strong> Always pick activity that finishes earliest!
+            </div>
+        </div>
+
+        <!-- Slide 8: Interactive Activity Selection -->
+        <div class="slide" id="slide-8">
+            <h2>Activity Selection: Interactive Walkthrough</h2>
+            <div class="interactive-section">
+                <button class="btn btn--primary" id="activityStepBtn">Step Through Solution</button>
+                <div class="visualization">
+                    <div class="timeline" id="activityTimeline"></div>
+                    <div class="step-info" id="activityStepInfo">
+                        Click "Step Through Solution" to begin the interactive walkthrough.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Fractional Knapsack -->
+        <div class="slide" id="slide-9">
+            <h2>Example 2: Fractional Knapsack</h2>
+            <div class="definition-box">
+                <strong>Problem:</strong> Given items with values and weights, and knapsack capacity W, maximize value.
+            </div>
+            <div class="definition-box" style="background: var(--color-bg-2); border-left-color: var(--color-warning);">
+                <strong>Key:</strong> Items can be broken into fractions!
+            </div>
+            <h3>Example: W = 50</h3>
+            <div style="text-align: left; max-width: 500px; margin: 20px auto;">
+                <p><strong>Item 1:</strong> value=60, weight=10 (ratio=6.0)</p>
+                <p><strong>Item 2:</strong> value=100, weight=20 (ratio=5.0)</p>
+                <p><strong>Item 3:</strong> value=120, weight=30 (ratio=4.0)</p>
+            </div>
+            <div class="definition-box" style="background: var(--color-bg-3); border-left-color: var(--color-success);">
+                <strong>Greedy Strategy:</strong> Pick items by highest value/weight ratio
+            </div>
+        </div>
+
+        <!-- Slide 10: Interactive Fractional Knapsack -->
+        <div class="slide" id="slide-10">
+            <h2>Fractional Knapsack: Interactive Solution</h2>
+            <div class="interactive-section">
+                <button class="btn btn--primary" id="knapsackStepBtn">Solve Step by Step</button>
+                <div class="knapsack-items" id="knapsackItems">
+                    <div class="knapsack-item" data-item="1">
+                        <strong>Item 1</strong><br>
+                        Value: 60<br>
+                        Weight: 10<br>
+                        Ratio: 6.0
+                    </div>
+                    <div class="knapsack-item" data-item="2">
+                        <strong>Item 2</strong><br>
+                        Value: 100<br>
+                        Weight: 20<br>
+                        Ratio: 5.0
+                    </div>
+                    <div class="knapsack-item" data-item="3">
+                        <strong>Item 3</strong><br>
+                        Value: 120<br>
+                        Weight: 30<br>
+                        Ratio: 4.0
+                    </div>
+                </div>
+                <div class="knapsack-visual" id="knapsackVisual">
+                    <div class="knapsack-fill" id="knapsackFill" style="width: 0%; background: linear-gradient(to right, #1FB8CD 20%, #FFC185 60%, #B4413C 100%);"></div>
+                </div>
+                <div class="step-info" id="knapsackStepInfo">
+                    Click "Solve Step by Step" to begin the interactive solution.
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Transition to Graph Problems -->
+        <div class="slide" id="slide-11">
+            <h2>Transition to Graph Problems</h2>
+            <div class="definition-box">
+                Greedy algorithms are especially powerful for graph problems
+            </div>
+            <h3>Two Fundamental Problems:</h3>
+            <div class="property-list">
+                <div class="property-item">
+                    <h4>1. Minimum Spanning Tree (MST)</h4>
+                    <p>Find the cheapest way to connect all vertices</p>
+                </div>
+                <div class="property-item">
+                    <h4>2. Shortest Path</h4>
+                    <p>Find the shortest path between vertices</p>
+                </div>
+            </div>
+            <h3 style="color: var(--color-primary); margin-top: 32px;">Let's dive into MST...</h3>
+        </div>
+
+        <!-- Slide 12: What is a Spanning Tree? -->
+        <div class="slide" id="slide-12">
+            <h2>What is a Spanning Tree?</h2>
+            <div class="definition-box">
+                <strong>Definition:</strong> A spanning tree of a connected, undirected graph is a subgraph that:
+                <ul style="margin-top: 16px; text-align: left;">
+                    <li>Includes all vertices</li>
+                    <li>Is a tree (connected and acyclic)</li>
+                    <li>Has exactly V-1 edges (where V = number of vertices)</li>
+                </ul>
+            </div>
+            <div style="margin: 32px 0; padding: 24px; background: var(--color-bg-1); border-radius: var(--radius-lg);">
+                <h4>Example: Graph with 5 vertices</h4>
+                <p>Any spanning tree will have exactly <strong>4 edges</strong></p>
+                <p>Must connect all 5 vertices without creating cycles</p>
+            </div>
+        </div>
+
+        <!-- Slide 13: Minimum Spanning Tree (MST) -->
+        <div class="slide" id="slide-13">
+            <h2>Minimum Spanning Tree (MST)</h2>
+            <div class="definition-box">
+                <strong>Definition:</strong> An MST is a spanning tree with minimum possible total edge weight
+            </div>
+            <h3>Properties:</h3>
+            <div class="property-list">
+                <div class="property-item">
+                    Contains all vertices
+                </div>
+                <div class="property-item">
+                    Has V-1 edges
+                </div>
+                <div class="property-item">
+                    Is acyclic and connected
+                </div>
+                <div class="property-item">
+                    Has minimum total edge weight
+                </div>
+                <div class="property-item" style="background: var(--color-bg-2);">
+                    May not be unique (multiple MSTs possible)
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: MST Example Graph -->
+        <div class="slide" id="slide-14">
+            <h2>MST Example Graph</h2>
+            <h3>Find the MST for this graph:</h3>
+            <div class="graph-container" id="exampleGraph">
+                <!-- Graph will be drawn by JavaScript -->
+            </div>
+            <div style="text-align: left; max-width: 400px; margin: 20px auto; font-family: var(--font-family-mono); font-size: var(--font-size-sm);">
+                <strong>Edges:</strong><br>
+                A-B: 4, A-C: 2, B-C: 1<br>
+                B-D: 5, C-D: 8, C-E: 10<br>
+                D-E: 2, D-F: 6, E-F: 3
+            </div>
+        </div>
+
+        <!-- Slide 15: MST Example Solution -->
+        <div class="slide" id="slide-15">
+            <h2>MST Example Solution</h2>
+            <div class="graph-container" id="solutionGraph">
+                <!-- Graph with solution will be drawn by JavaScript -->
+            </div>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <h4>MST Edges:</h4>
+                    <ul>
+                        <li>B-C: 1</li>
+                        <li>A-C: 2</li>
+                        <li>D-E: 2</li>
+                        <li>E-F: 3</li>
+                        <li>B-D: 5</li>
+                    </ul>
+                </div>
+                <div class="summary-item">
+                    <h4>Total Weight: 13</h4>
+                    <p>This is the minimum cost spanning tree!</p>
+                    <p style="color: var(--color-text-secondary);">Removed edges: A-B(4), C-D(8), C-E(10), D-F(6)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Why MST Matters -->
+        <div class="slide" id="slide-16">
+            <h2>Why MST Matters</h2>
+            <h3>Applications:</h3>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <h4>🌐 Network Design</h4>
+                    <p>Minimize cable/wire length connecting terminals</p>
+                </div>
+                <div class="summary-item">
+                    <h4>🔌 Circuit Board</h4>
+                    <p>Shortest connections between points</p>
+                </div>
+                <div class="summary-item">
+                    <h4>📡 Telecommunication</h4>
+                    <p>Connect cities with minimum cable</p>
+                </div>
+                <div class="summary-item">
+                    <h4>🔍 Clustering</h4>
+                    <p>Group similar data points</p>
+                </div>
+                <div class="summary-item">
+                    <h4>🧮 Approximation</h4>
+                    <p>Algorithms for hard problems</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: MST Algorithms Overview -->
+        <div class="slide" id="slide-17">
+            <h2>MST Algorithms Overview</h2>
+            <div class="definition-box">
+                Two main greedy algorithms to find MST:
+            </div>
+            <div class="property-list">
+                <div class="property-item">
+                    <h4>1. Kruskal's Algorithm</h4>
+                    <p><strong>Edge-based approach:</strong> Sort edges by weight, add smallest edges that don't create cycles</p>
+                </div>
+                <div class="property-item">
+                    <h4>2. Prim's Algorithm</h4>
+                    <p><strong>Vertex-based approach:</strong> Grow tree from starting vertex, always add cheapest edge to new vertex</p>
+                </div>
+            </div>
+            <p style="margin-top: 32px; color: var(--color-text-secondary); font-style: italic;">
+                Both algorithms will be covered in detail in Part 2!
+            </p>
+        </div>
+
+        <!-- Slide 18: Practice Problem 1 -->
+        <div class="slide" id="slide-18">
+            <h2>Practice Problem 1</h2>
+            <h3>Given this graph, what would be included in the MST?</h3>
+            <div class="graph-container" id="practiceGraph1">
+                <!-- Practice graph will be drawn by JavaScript -->
+            </div>
+            <div style="text-align: left; max-width: 300px; margin: 20px auto; font-family: var(--font-family-mono); font-size: var(--font-size-sm);">
+                <strong>Edges:</strong><br>
+                W-X: 3, W-Y: 1<br>
+                X-Y: 2, X-Z: 4, Y-Z: 5
+            </div>
+            <button class="btn btn--secondary reveal-button" id="practice1Btn">Click to Reveal Answer</button>
+            <div class="answer-box" id="practice1Answer">
+                <h4>Answer:</h4>
+                <p><strong>MST edges:</strong> W-Y(1), X-Y(2), X-Z(4)</p>
+                <p><strong>Total weight:</strong> 7</p>
+            </div>
+        </div>
+
+        <!-- Slide 19: Practice Problem 2 -->
+        <div class="slide" id="slide-19">
+            <h2>Practice Problem 2</h2>
+            <h3>Can a graph have multiple different MSTs?</h3>
+            <div style="margin: 32px 0; padding: 24px; background: var(--color-bg-2); border-radius: var(--radius-lg);">
+                <p>Consider a graph where multiple edges have the same weight...</p>
+            </div>
+            <button class="btn btn--secondary reveal-button" id="practice2Btn">Click to Reveal Answer</button>
+            <div class="answer-box" id="practice2Answer">
+                <h4>Answer: YES!</h4>
+                <p>When edges have equal weights, multiple MSTs are possible.</p>
+                <p><strong>Example:</strong> If two edges have weight 3, we can choose either one and still get an MST with the same total weight.</p>
+                <p style="color: var(--color-text-secondary);">The MST is not unique when there are ties in edge weights!</p>
+            </div>
+        </div>
+
+        <!-- Slide 20: Summary -->
+        <div class="slide" id="slide-20">
+            <h2>Summary</h2>
+            <h3>Key Takeaways:</h3>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    ✓ Greedy algorithms make locally optimal choices
+                </div>
+                <div class="summary-item">
+                    ✓ They work for specific problems with greedy choice property and optimal substructure
+                </div>
+                <div class="summary-item">
+                    ✓ Activity Selection and Fractional Knapsack are classic greedy examples
+                </div>
+                <div class="summary-item">
+                    ✓ MST is a fundamental graph problem solvable by greedy methods
+                </div>
+                <div class="summary-item">
+                    ✓ Next: We'll learn Kruskal's and Prim's algorithms in detail!
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: Coming Next -->
+        <div class="slide" id="slide-21">
+            <h2>Coming Next</h2>
+            <div class="definition-box">
+                In Part 2, we will cover:
+            </div>
+            <div class="agenda-list">
+                <div class="agenda-item">
+                    <strong>Kruskal's Algorithm</strong> (detailed walkthrough)
+                </div>
+                <div class="agenda-item">
+                    <strong>Prim's Algorithm</strong> (detailed walkthrough)
+                </div>
+                <div class="agenda-item">
+                    <strong>Dijkstra's Algorithm</strong> for shortest paths
+                </div>
+            </div>
+            <h3 style="color: var(--color-primary); margin-top: 32px;">Stay tuned!</h3>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="btn btn--secondary" id="prevBtn" disabled>Previous</button>
+            <div class="slide-counter">
+                <span id="currentSlide">1</span> / <span id="totalSlides">21</span>
+            </div>
+            <button class="btn btn--primary" id="nextBtn">Next</button>
+        </div>
+    </div>
+
+    <script>
+        // Presentation state
+        let currentSlideIndex = 0;
+        const totalSlides = 21;
+        
+        // Activity selection state
+        let activityStep = 0;
+        const activities = [
+            {name: 'A1', start: 1, finish: 3},
+            {name: 'A2', start: 2, finish: 5},
+            {name: 'A3', start: 3, finish: 4},
+            {name: 'A4', start: 5, finish: 7},
+            {name: 'A5', start: 0, finish: 6},
+            {name: 'A6', start: 5, finish: 9},
+            {name: 'A7', start: 8, finish: 11}
+        ];
+        
+        // Knapsack state
+        let knapsackStep = 0;
+        
+        // Initialize presentation
+        function initPresentation() {
+            document.getElementById('totalSlides').textContent = totalSlides;
+            updateSlideDisplay();
+            
+            // Event listeners
+            document.getElementById('prevBtn').addEventListener('click', previousSlide);
+            document.getElementById('nextBtn').addEventListener('click', nextSlide);
+            document.getElementById('activityStepBtn').addEventListener('click', stepActivitySelection);
+            document.getElementById('knapsackStepBtn').addEventListener('click', stepKnapsack);
+            document.getElementById('practice1Btn').addEventListener('click', () => revealAnswer('practice1Answer'));
+            document.getElementById('practice2Btn').addEventListener('click', () => revealAnswer('practice2Answer'));
+            
+            // Initialize interactive elements
+            initActivityTimeline();
+            initGraphs();
+        }
+        
+        function updateSlideDisplay() {
+            // Hide all slides
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+            });
+            
+            // Show current slide
+            document.getElementById(`slide-${currentSlideIndex + 1}`).classList.add('active');
+            
+            // Update counter
+            document.getElementById('currentSlide').textContent = currentSlideIndex + 1;
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentSlideIndex === 0;
+            document.getElementById('nextBtn').disabled = currentSlideIndex === totalSlides - 1;
+        }
+        
+        function nextSlide() {
+            if (currentSlideIndex < totalSlides - 1) {
+                currentSlideIndex++;
+                updateSlideDisplay();
+            }
+        }
+        
+        function previousSlide() {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                updateSlideDisplay();
+            }
+        }
+        
+        function initActivityTimeline() {
+            const timeline = document.getElementById('activityTimeline');
+            const timelineWidth = 760;
+            const timelineHeight = 180;
+            const maxTime = 12;
+            
+            // Clear timeline
+            timeline.innerHTML = '';
+            
+            // Add time axis
+            for (let i = 0; i <= maxTime; i++) {
+                const tick = document.createElement('div');
+                tick.style.position = 'absolute';
+                tick.style.left = (i * timelineWidth / maxTime) + 'px';
+                tick.style.top = '0';
+                tick.style.width = '1px';
+                tick.style.height = '100%';
+                tick.style.background = 'var(--color-border)';
+                tick.style.fontSize = 'var(--font-size-xs)';
+                tick.style.color = 'var(--color-text-secondary)';
+                tick.textContent = i;
+                timeline.appendChild(tick);
+            }
+            
+            // Add activity bars
+            activities.forEach((activity, index) => {
+                const bar = document.createElement('div');
+                bar.className = 'activity-bar pending';
+                bar.id = `activity-${activity.name}`;
+                
+                const left = (activity.start * timelineWidth / maxTime);
+                const width = ((activity.finish - activity.start) * timelineWidth / maxTime);
+                const top = 20 + (index * 25);
+                
+                bar.style.left = left + 'px';
+                bar.style.width = width + 'px';
+                bar.style.top = top + 'px';
+                bar.textContent = `${activity.name}(${activity.start},${activity.finish})`;
+                
+                timeline.appendChild(bar);
+            });
+        }
+        
+        function stepActivitySelection() {
+            const stepInfo = document.getElementById('activityStepInfo');
+            const steps = [
+                "Step 1: Sort activities by finish time: A1(1,3), A3(3,4), A2(2,5), A5(0,6), A4(5,7), A6(5,9), A7(8,11)",
+                "Step 2: Select A1(1,3) - earliest finish time",
+                "Step 3: Select A3(3,4) - starts after A1 ends (3 ≥ 3)",
+                "Step 4: Skip A2(2,5) - overlaps with A3 (starts at 2, A3 ends at 4)",
+                "Step 5: Skip A5(0,6) - overlaps with selected activities",
+                "Step 6: Select A4(5,7) - starts after A3 ends (5 ≥ 4)",
+                "Step 7: Skip A6(5,9) - we already selected A4 which starts at same time",
+                "Step 8: Select A7(8,11) - starts after A4 ends (8 ≥ 7)",
+                "Final Result: Selected 4 activities: A1, A3, A4, A7 with no overlaps!"
+            ];
+            
+            if (activityStep < steps.length) {
+                stepInfo.textContent = steps[activityStep];
+                
+                // Update visual based on step
+                switch(activityStep) {
+                    case 1:
+                        document.getElementById('activity-A1').className = 'activity-bar selected';
+                        break;
+                    case 2:
+                        document.getElementById('activity-A3').className = 'activity-bar selected';
+                        break;
+                    case 3:
+                        document.getElementById('activity-A2').className = 'activity-bar rejected';
+                        break;
+                    case 4:
+                        document.getElementById('activity-A5').className = 'activity-bar rejected';
+                        break;
+                    case 5:
+                        document.getElementById('activity-A4').className = 'activity-bar selected';
+                        break;
+                    case 6:
+                        document.getElementById('activity-A6').className = 'activity-bar rejected';
+                        break;
+                    case 7:
+                        document.getElementById('activity-A7').className = 'activity-bar selected';
+                        break;
+                }
+                
+                activityStep++;
+                
+                if (activityStep >= steps.length) {
+                    document.getElementById('activityStepBtn').textContent = 'Reset';
+                }
+            } else {
+                // Reset
+                activityStep = 0;
+                initActivityTimeline();
+                stepInfo.textContent = 'Click "Step Through Solution" to begin the interactive walkthrough.';
+                document.getElementById('activityStepBtn').textContent = 'Step Through Solution';
+            }
+        }
+        
+        function stepKnapsack() {
+            const stepInfo = document.getElementById('knapsackStepInfo');
+            const knapsackFill = document.getElementById('knapsackFill');
+            const items = document.querySelectorAll('.knapsack-item');
+            
+            const steps = [
+                "Step 1: Calculate value/weight ratios - Item1: 6.0, Item2: 5.0, Item3: 4.0",
+                "Step 2: Sort by ratio (descending order): Item1, Item2, Item3",
+                "Step 3: Take Item 1 completely (weight=10, value=60, remaining capacity=40)",
+                "Step 4: Take Item 2 completely (weight=20, value=100, remaining capacity=20)",
+                "Step 5: Take 20/30 of Item 3 (weight=20, value=80, remaining capacity=0)",
+                "Total Value: 60 + 100 + 80 = 240 (Maximum possible!)"
+            ];
+            
+            if (knapsackStep < steps.length) {
+                stepInfo.textContent = steps[knapsackStep];
+                
+                // Update visual based on step
+                switch(knapsackStep) {
+                    case 2:
+                        items[0].classList.add('selected');
+                        knapsackFill.style.width = '20%';
+                        break;
+                    case 3:
+                        items[1].classList.add('selected');
+                        knapsackFill.style.width = '60%';
+                        break;
+                    case 4:
+                        items[2].classList.add('partial');
+                        knapsackFill.style.width = '100%';
+                        break;
+                }
+                
+                knapsackStep++;
+                
+                if (knapsackStep >= steps.length) {
+                    document.getElementById('knapsackStepBtn').textContent = 'Reset';
+                }
+            } else {
+                // Reset
+                knapsackStep = 0;
+                items.forEach(item => {
+                    item.classList.remove('selected', 'partial');
+                });
+                knapsackFill.style.width = '0%';
+                stepInfo.textContent = 'Click "Solve Step by Step" to begin the interactive solution.';
+                document.getElementById('knapsackStepBtn').textContent = 'Solve Step by Step';
+            }
+        }
+        
+        function initGraphs() {
+            // Example graph (slide 14)
+            drawGraph('exampleGraph', {
+                vertices: {
+                    'A': {x: 100, y: 100},
+                    'B': {x: 300, y: 50},
+                    'C': {x: 200, y: 150},
+                    'D': {x: 400, y: 150},
+                    'E': {x: 350, y: 280},
+                    'F': {x: 500, y: 200}
+                },
+                edges: [
+                    {from: 'A', to: 'B', weight: 4},
+                    {from: 'A', to: 'C', weight: 2},
+                    {from: 'B', to: 'C', weight: 1},
+                    {from: 'B', to: 'D', weight: 5},
+                    {from: 'C', to: 'D', weight: 8},
+                    {from: 'C', to: 'E', weight: 10},
+                    {from: 'D', to: 'E', weight: 2},
+                    {from: 'D', to: 'F', weight: 6},
+                    {from: 'E', to: 'F', weight: 3}
+                ]
+            }, false);
+            
+            // Solution graph (slide 15)
+            drawGraph('solutionGraph', {
+                vertices: {
+                    'A': {x: 100, y: 100},
+                    'B': {x: 300, y: 50},
+                    'C': {x: 200, y: 150},
+                    'D': {x: 400, y: 150},
+                    'E': {x: 350, y: 280},
+                    'F': {x: 500, y: 200}
+                },
+                edges: [
+                    {from: 'A', to: 'B', weight: 4, mst: false},
+                    {from: 'A', to: 'C', weight: 2, mst: true},
+                    {from: 'B', to: 'C', weight: 1, mst: true},
+                    {from: 'B', to: 'D', weight: 5, mst: true},
+                    {from: 'C', to: 'D', weight: 8, mst: false},
+                    {from: 'C', to: 'E', weight: 10, mst: false},
+                    {from: 'D', to: 'E', weight: 2, mst: true},
+                    {from: 'D', to: 'F', weight: 6, mst: false},
+                    {from: 'E', to: 'F', weight: 3, mst: true}
+                ]
+            }, true);
+            
+            // Practice graph (slide 18)
+            drawGraph('practiceGraph1', {
+                vertices: {
+                    'W': {x: 100, y: 150},
+                    'X': {x: 300, y: 100},
+                    'Y': {x: 200, y: 250},
+                    'Z': {x: 400, y: 200}
+                },
+                edges: [
+                    {from: 'W', to: 'X', weight: 3},
+                    {from: 'W', to: 'Y', weight: 1},
+                    {from: 'X', to: 'Y', weight: 2},
+                    {from: 'X', to: 'Z', weight: 4},
+                    {from: 'Y', to: 'Z', weight: 5}
+                ]
+            }, false);
+        }
+        
+        function drawGraph(containerId, graph, showMST) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            // Draw edges first (so they appear behind vertices)
+            graph.edges.forEach(edge => {
+                const fromVertex = graph.vertices[edge.from];
+                const toVertex = graph.vertices[edge.to];
+                
+                const edgeElement = document.createElement('div');
+                edgeElement.className = 'edge';
+                
+                if (showMST) {
+                    if (edge.mst) {
+                        edgeElement.classList.add('mst');
+                    } else {
+                        edgeElement.classList.add('removed');
+                    }
+                }
+                
+                // Calculate position and rotation
+                const dx = toVertex.x - fromVertex.x;
+                const dy = toVertex.y - fromVertex.y;
+                const length = Math.sqrt(dx * dx + dy * dy);
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                
+                const centerX = (fromVertex.x + toVertex.x) / 2;
+                const centerY = (fromVertex.y + toVertex.y) / 2;
+                
+                edgeElement.style.left = (centerX - length / 2) + 'px';
+                edgeElement.style.top = centerY + 'px';
+                edgeElement.style.width = length + 'px';
+                edgeElement.style.height = '2px';
+                edgeElement.style.transform = `rotate(${angle}deg)`;
+                edgeElement.style.transformOrigin = 'center';
+                
+                edgeElement.textContent = edge.weight;
+                
+                container.appendChild(edgeElement);
+            });
+            
+            // Draw vertices
+            Object.entries(graph.vertices).forEach(([name, pos]) => {
+                const vertex = document.createElement('div');
+                vertex.className = 'vertex';
+                vertex.style.left = (pos.x - 20) + 'px';
+                vertex.style.top = (pos.y - 20) + 'px';
+                vertex.textContent = name;
+                container.appendChild(vertex);
+            });
+        }
+        
+        function revealAnswer(answerId) {
+            const answerBox = document.getElementById(answerId);
+            answerBox.classList.add('visible');
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initPresentation);
+    </script>
+</body>
+</html>
